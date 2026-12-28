@@ -100,30 +100,22 @@ function Row({ item }) {
       ) : (
         <div className="flex flex-wrap items-center gap-x-4">
           <span className="min-w-0 flex-1 break-words">{item.name}</span>
-          {item.fromFile ? (
-            <span className="flex min-h-10 items-center text-sm text-pine-soft">
-              From playlists.js
-            </span>
-          ) : (
-            <>
-              <button
-                type="button"
-                className="link"
-                aria-label={`Rename ${item.name}`}
-                onClick={() => setMode('rename')}
-              >
-                Rename
-              </button>
-              <button
-                type="button"
-                className="link"
-                aria-label={`Remove ${item.name}`}
-                onClick={() => setMode('remove')}
-              >
-                Remove
-              </button>
-            </>
-          )}
+          <button
+            type="button"
+            className="link"
+            aria-label={`Rename ${item.name}`}
+            onClick={() => setMode('rename')}
+          >
+            Rename
+          </button>
+          <button
+            type="button"
+            className="link"
+            aria-label={`Remove ${item.name}`}
+            onClick={() => setMode('remove')}
+          >
+            Remove
+          </button>
         </div>
       )}
     </li>

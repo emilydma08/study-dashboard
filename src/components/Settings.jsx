@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { playChime, unlockSound } from '../lib/chime.js';
 import { useAppData } from '../state/AppData.jsx';
 import { changeSettings } from '../state/actions.js';
@@ -7,9 +7,15 @@ import Dialog from './Dialog.jsx';
 
 export default function Settings() {
   const [open, setOpen] = useState(false);
-  const { data, update } = useAppData();
+  const { data, update, account } = useAppData();
   const { volume, muted, weekStart } = data.settings;
   const change = (changes) => update((data) => changeSettings(data, changes));
+
+  // After logging out, make way for LoginPrompt.
+  const isLoggedIn = account.status === 'in';
+  useEffect(() => {
+    if (!isLoggedIn) setOpen(false);
+  }, [isLoggedIn]);
 
   return (
     <>

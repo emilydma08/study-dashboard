@@ -10,12 +10,17 @@ export default function Account() {
         Account
       </h3>
       {account.status === 'in' ? <LoggedIn account={account} /> : <LoginForm account={account} />}
-      {account.error && (
-        <p role="alert" className="mt-3 text-rust">
-          {account.error}
-        </p>
-      )}
+      <AccountError account={account} />
     </section>
+  );
+}
+
+export function AccountError({ account }) {
+  if (!account.error) return null;
+  return (
+    <p role="alert" className="mt-3 text-rust">
+      {account.error}
+    </p>
   );
 }
 
@@ -38,7 +43,8 @@ function LoggedIn({ account }) {
   );
 }
 
-function LoginForm({ account }) {
+// Also used by LoginPrompt.
+export function LoginForm({ account, buttonClass = 'button-quiet' }) {
   const [username, setUsername] = useState('');
   const [passcode, setPasscode] = useState('');
   const isBusy = account.status !== 'out';
@@ -80,7 +86,7 @@ function LoginForm({ account }) {
         </label>
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
-        <button className="button-quiet" disabled={isBusy || !isFilled}>
+        <button className={buttonClass} disabled={isBusy || !isFilled}>
           {isBusy ? 'Connecting…' : 'Log in'}
         </button>
         <button className="link" value="new" disabled={isBusy || !isFilled}>

@@ -4,6 +4,7 @@ import ChooseData from './components/ChooseData.jsx';
 import Forest from './components/Forest.jsx';
 import FullStrip from './components/FullStrip.jsx';
 import Header from './components/Header.jsx';
+import LoginPrompt from './components/LoginPrompt.jsx';
 import VideoPane, { Divider } from './components/VideoPane.jsx';
 import WrapUp from './components/WrapUp.jsx';
 import { FULL, stackedRoom } from './lib/videoSize.js';
@@ -88,6 +89,7 @@ export default function App() {
         )}
       </p>
 
+      <LoginPrompt isWaiting={Boolean(timer?.away || timer?.wrapUp)} />
       {account.status === 'choosing' && <ChooseData />}
       {timer?.away && <AwayDialog />}
       {timer?.wrapUp && !timer.away && <WrapUp onMessage={setMessage} />}

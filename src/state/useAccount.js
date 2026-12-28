@@ -131,6 +131,7 @@ export function useAccount({ latest, show }) {
     push: (before, after) => connection.current?.push(before, after),
 
     async logIn({ username, passcode, isNew }) {
+      if (!cloud.current) return; // It couldn't load, and the error already says so.
       setState({ ...LOGGED_OUT, status: 'joining' });
       const { createAccount, logIn } = cloud.current;
       try {

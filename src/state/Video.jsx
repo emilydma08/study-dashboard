@@ -1,5 +1,4 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { playlists as filePlaylists } from '../config/playlists.js';
 import { newId } from '../lib/id.js';
 import { loadVideoPrefs, saveVideoPrefs } from '../lib/storage.js';
 import { FULL, isStacked, sizeLimits, snapSize, stepSize } from '../lib/videoSize.js';
@@ -9,8 +8,6 @@ import { addPlaylist } from './actions.js';
 
 const VideoContext = createContext(null);
 export const useVideo = () => useContext(VideoContext);
-
-const fromFile = filePlaylists.map((item) => ({ ...item, id: `file:${item.url}`, fromFile: true }));
 
 const currentLimits = () =>
   sizeLimits({ width: window.innerWidth, height: window.innerHeight, stacked: isStacked() });
@@ -24,7 +21,7 @@ export function VideoProvider({ children }) {
   const player = useRef(null);
   const playNext = useRef(false); // Whether the next playlist should start by itself.
 
-  const playlists = [...fromFile, ...data.playlists];
+  const { playlists } = data; // The user's own, kept in their account.
   const current = playlists.find((item) => item.id === prefs.playlistId) ?? playlists[0] ?? null;
   const url = current?.url;
   const source = url ? parseYouTubeLink(url) : null;
