@@ -1,0 +1,640 @@
+@import 'tailwindcss';
+
+/* Colors, fonts and spacing. Change a value here and it changes everywhere.
+   Tailwind turns each one into classes, e.g. --color-moss gives bg-moss. */
+@theme {
+  --font-serif: 'Zen Old Mincho', 'Hiragino Mincho ProN', Georgia, serif;
+  --font-sans: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', system-ui, sans-serif;
+
+  --color-mist-light: #edf1ec; /* clearest fog, and text on dark areas */
+  --color-mist: #dde5de; /* page background */
+  --color-mist-deep: #cbd6ce; /* fog between the trees */
+  --color-line: #a9b9ae; /* thin dividers */
+  --color-stone: #f1f1ea;
+  --color-stone-shade: #dcdfd5;
+  --color-pine: #1b2e27; /* main text and dark areas */
+  --color-pine-soft: #30453b; /* quieter text */
+  --color-moss: #587544; /* progress */
+  --color-rust: #a14a26; /* the one bright accent */
+
+  --spacing: 0.25rem;
+  --spacing-gutter: clamp(1.25rem, 4vw, 3.5rem);
+}
+
+@layer base {
+  html {
+    background: var(--color-mist);
+    color: var(--color-pine);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button,
+  label,
+  input[type='checkbox'],
+  input[type='range'] {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: default;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-pine);
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+}
+
+@layer components {
+  .heading {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    line-height: 1.4;
+  }
+
+  /* The one solid button. */
+  .button {
+    min-height: 2.75rem;
+    padding: 0 1.75rem;
+    border-radius: 999px;
+    background: var(--color-pine);
+    color: var(--color-mist-light);
+    font-weight: 500;
+    transition: background-color 0.3s;
+  }
+  .button:hover {
+    background: var(--color-pine-soft);
+  }
+  .button:focus-visible {
+    border-radius: 999px;
+  }
+
+  .icon-button {
+    display: grid;
+    position: relative;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .icon-button:hover {
+    color: var(--color-moss);
+  }
+  .icon-button:disabled {
+    color: inherit;
+    opacity: 0.35;
+  }
+  /* A line as well as a color, so being switched on doesn't rely on color. */
+  .icon-button[aria-pressed='true'] {
+    color: var(--color-moss);
+  }
+  .icon-button[aria-pressed='true']::after {
+    position: absolute;
+    bottom: 0.35rem;
+    width: 1.125rem;
+    height: 2px;
+    background: currentColor;
+    content: '';
+  }
+
+  .button-quiet {
+    min-height: 2.75rem;
+    padding: 0 1.5rem;
+    border: 1px solid var(--color-pine);
+    border-radius: 999px;
+    white-space: nowrap;
+    transition: background-color 0.3s;
+  }
+  .button-quiet:hover {
+    background: var(--color-mist-light);
+  }
+  .button-quiet:focus-visible {
+    border-radius: 999px;
+  }
+
+  /* Everything else is plain text with a thin line under it. */
+  .link {
+    min-height: 2.5rem;
+    text-decoration: underline;
+    text-decoration-color: var(--color-line);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.35em;
+    transition: text-decoration-color 0.3s;
+  }
+  .link:hover {
+    text-decoration-color: var(--color-pine);
+  }
+
+  .field {
+    min-height: 2.5rem;
+    border-bottom: 1px solid var(--color-pine-soft);
+    background: transparent;
+  }
+  .field::placeholder {
+    color: var(--color-pine-soft);
+    opacity: 1;
+  }
+  .field[type='number'] {
+    appearance: textfield;
+  }
+  .field::-webkit-inner-spin-button {
+    display: none;
+  }
+  .field:focus-visible {
+    outline: none;
+    border-bottom-color: var(--color-pine);
+    box-shadow: 0 1px 0 var(--color-pine);
+  }
+
+  /* Checkboxes look like small stones that turn to moss. */
+  .check {
+    appearance: none;
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 1px solid var(--color-pine-soft);
+    border-radius: 50%;
+    background: var(--color-stone) center / 0.7rem no-repeat;
+    transition: background-color 0.3s;
+  }
+  .check:checked {
+    border-color: var(--color-moss);
+    background-color: var(--color-moss);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23f1f1ea' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6.5 5 9.2 10 3.2'/%3E%3C/svg%3E");
+  }
+  .check:focus-visible {
+    border-radius: 50%;
+  }
+
+  /* A stone with a number on it, for choosing 1 to 5. */
+  .rating {
+    display: grid;
+    position: relative;
+    place-items: center;
+    width: 2.375rem;
+    height: 2.75rem;
+  }
+  @media (width >= 40rem) {
+    .rating {
+      width: 2.75rem;
+    }
+  }
+  .rating input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+  }
+  .rating span {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--color-pine-soft);
+    border-radius: 50%;
+    background: var(--color-stone);
+    font-size: 0.9375rem;
+    transition: background-color 0.3s;
+  }
+  .rating:hover span {
+    background: var(--color-stone-shade);
+  }
+  .rating input:checked + span {
+    border-color: var(--color-pine);
+    background: var(--color-pine);
+    color: var(--color-mist-light);
+  }
+  .rating input:focus-visible + span {
+    outline: 2px solid var(--color-pine);
+    outline-offset: 2px;
+  }
+
+  /* The daily goal on the hours chart. */
+  .goal-line,
+  .goal-line-halo {
+    fill: none;
+    stroke: var(--color-pine-soft);
+    stroke-width: 1.5px;
+    stroke-dasharray: 6 4;
+    vector-effect: non-scaling-stroke;
+  }
+  .goal-line-halo {
+    stroke: var(--color-mist-light);
+    stroke-width: 3.5px;
+    stroke-dasharray: none;
+    opacity: 0.7;
+  }
+
+  .slider {
+    appearance: none;
+    height: 1.5rem;
+    background: linear-gradient(var(--color-pine-soft), var(--color-pine-soft)) center / 100% 1px
+      no-repeat;
+  }
+  .slider::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    border-radius: 50%;
+    background: var(--color-pine);
+  }
+  .slider::-moz-range-thumb {
+    width: 1.125rem;
+    height: 1.125rem;
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-pine);
+  }
+
+  /* ---- Study screen ----
+     It responds to its own width, not the window's, so it can share the screen
+     with the video. */
+  .study-pane {
+    container: study / inline-size;
+  }
+  .study-layout {
+    display: grid;
+    gap: 2.5rem;
+    padding: 0.5rem var(--spacing-gutter) 4rem;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'clock' 'timer' 'tasks' 'progress' 'goals';
+  }
+  @container study (min-width: 40rem) {
+    .study-layout {
+      column-gap: 4rem;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-areas: 'clock clock' 'timer timer' 'tasks progress' 'tasks goals';
+      grid-template-rows: auto auto auto 1fr;
+    }
+  }
+  @container study (min-width: 64rem) {
+    .study-layout {
+      column-gap: 2rem;
+      row-gap: 3rem;
+      padding-top: 1.5rem;
+      grid-template-columns: var(--side) minmax(0, 1fr) var(--side);
+      grid-template-areas: 'clock timer progress' 'tasks timer goals';
+      grid-template-rows: auto 1fr;
+    }
+  }
+
+  .stone {
+    --size: min(78cqw, 26.5rem, max(18.5rem, 47vh));
+    width: var(--size);
+    height: var(--size);
+  }
+  /* Beside the video, with less and less room. Long-term goals go first, then
+     the tasks. The timer always stays. */
+  @media (min-width: 56rem) {
+    @container study (min-width: 50rem) and (max-width: 71.99rem) {
+      [data-layout='split'] .study-layout {
+        --side: clamp(13.5rem, 24cqw, 17rem);
+        gap: 1.5rem 2rem;
+        padding-inline: 1.5rem var(--spacing-gutter);
+        grid-template-columns: minmax(0, 1fr) var(--side);
+        grid-template-areas: 'timer clock' 'timer progress' 'timer tasks' 'timer goals';
+        grid-template-rows: auto auto auto 1fr;
+      }
+    }
+    @container study (max-width: 49.99rem) {
+      [data-layout='split'] .goals {
+        display: none;
+      }
+      [data-layout='split'] .study-layout {
+        row-gap: 1.5rem;
+        padding-inline: 1.5rem var(--spacing-gutter);
+      }
+      /* Small enough that the tasks still show below it. */
+      [data-layout='split'] .stone {
+        --size: min(78cqw, max(18.5rem, 38vh));
+      }
+    }
+    @container study (max-width: 29.99rem) {
+      [data-layout='split'] .tasks {
+        display: none;
+      }
+    }
+  }
+  @media (max-width: 55.99rem) {
+    [data-layout='split'] .study-layout {
+      row-gap: 1.25rem;
+    }
+    [data-layout='split']:not([data-room='all']) .goals,
+    [data-layout='split'][data-room='little'] .tasks {
+      display: none;
+    }
+  }
+
+  /* With columns at the sides, leave room for the sand rings as well. They are
+     1.55 times as wide as the stone. */
+  @container study (min-width: 64rem) {
+    .study-layout,
+    .stone {
+      --side: clamp(13.5rem, 19cqw, 17rem);
+    }
+    .stone {
+      --room: calc(100cqw - 2 * var(--side) - 2 * var(--spacing-gutter) - 4rem);
+      --size: min(26.5rem, max(18.5rem, 47vh), var(--room) / 1.55);
+    }
+  }
+
+  @media (min-width: 56rem) {
+    @container study (min-width: 50rem) and (max-width: 71.99rem) {
+      [data-layout='split'] .stone {
+        --side: clamp(13.5rem, 24cqw, 17rem);
+        --room: calc(100cqw - var(--side) - var(--spacing-gutter) - 3.5rem);
+        --size: min(26.5rem, max(18.5rem, 47vh), var(--room) / 1.4);
+      }
+    }
+  }
+
+  /* The straight raked lines only show when there is no text below the stone. */
+  @container study (max-width: 63.99rem) {
+    .sand-rows {
+      display: none;
+    }
+  }
+  .stone-face {
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at 38% 30%,
+      #f8f8f3,
+      var(--color-stone) 45%,
+      var(--color-stone-shade) 100%
+    );
+    box-shadow: 0 0.4rem 1.4rem rgb(27 46 39 / 0.13);
+  }
+  .digits {
+    font-family: var(--font-serif);
+    font-size: calc(var(--size) * 0.25);
+    line-height: 1.1;
+  }
+  .digits[data-long='true'] {
+    font-size: calc(var(--size) * 0.185);
+  }
+  /* Each digit has its own fixed space, so the time doesn't wobble. */
+  .digits span {
+    display: inline-block;
+    width: 0.62em;
+    text-align: center;
+  }
+  .digits span[data-colon] {
+    width: 0.32em;
+  }
+
+  /* ---- Video ----
+     The pane never moves in the page, only on the screen:
+       split   beside the timer, or above it in a narrow window
+       full    fills the screen above a slim strip
+       corner  a small panel on the other screens
+       hidden  out of sight, and paused
+     --video-size is the percentage set by dragging. */
+  .stage {
+    --strip: 4.5rem;
+    --header: 4.5rem;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+  .screen {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .video-frame {
+    position: relative;
+    width: 100%;
+    min-width: 200px;
+    min-height: 200px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: var(--color-mist-deep);
+  }
+  .video-frame iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .video-controls {
+    padding-top: 0.5rem;
+  }
+  /* Otherwise the video would swallow the pointer in the middle of a drag. */
+  [data-dragging] {
+    user-select: none;
+  }
+  [data-dragging] iframe {
+    pointer-events: none;
+  }
+
+  [data-layout='hidden'] .video-pane {
+    display: none;
+  }
+
+  [data-layout='split'] .video-pane {
+    padding: 0.5rem var(--spacing-gutter) 0;
+  }
+  [data-layout='split'] .video-frame {
+    height: max(200px, (100dvh - var(--header)) * var(--video-size) / 100);
+  }
+  .divider {
+    display: grid;
+    flex: none;
+    place-items: center;
+    height: 2.25rem;
+    margin-inline: var(--spacing-gutter);
+    background: linear-gradient(var(--color-line), var(--color-line)) center / 100% 1px no-repeat;
+    cursor: row-resize;
+    touch-action: none;
+  }
+  .divider-stone {
+    width: 3.25rem;
+    height: 0.8rem;
+    border: 1px solid var(--color-pine-soft);
+    border-radius: 999px;
+    background: var(--color-stone);
+    transition: background-color 0.3s;
+  }
+  .divider:hover .divider-stone,
+  [data-dragging] .divider-stone {
+    background: var(--color-moss);
+  }
+
+  @media (min-width: 56rem) {
+    [data-layout='split'] {
+      flex-direction: row;
+    }
+    [data-layout='split'] .video-pane {
+      position: sticky;
+      top: 0;
+      flex: none;
+      align-self: flex-start;
+      width: clamp(
+        200px + var(--spacing-gutter) + 1rem,
+        var(--video-size) * 1%,
+        100% - 23rem
+      );
+      padding: 1.75rem 1rem 1rem var(--spacing-gutter);
+      transition: width 0.6s cubic-bezier(0.3, 0, 0.2, 1);
+    }
+    [data-layout='split'][data-dragging] .video-pane {
+      transition: none;
+    }
+    [data-layout='split'] .video-frame {
+      height: auto;
+      max-height: calc(100dvh - 18rem);
+      aspect-ratio: 16 / 9;
+    }
+    .divider {
+      position: sticky;
+      top: 0;
+      width: 2rem;
+      height: calc(100dvh - var(--header));
+      margin-inline: -1rem;
+      z-index: 1;
+      background: linear-gradient(transparent, var(--color-line) 12%, var(--color-line) 88%, transparent)
+        center / 1px 100% no-repeat;
+      cursor: col-resize;
+    }
+    .divider-stone {
+      width: 0.8rem;
+      height: 3.25rem;
+    }
+  }
+
+  /* The divider stays in the page until a drag to Full is let go. */
+  [data-layout='full'] .divider {
+    position: fixed;
+    visibility: hidden;
+  }
+  [data-layout='full'] .screen,
+  [data-layout='full'] .video-controls,
+  [data-layout='corner'] .size-controls,
+  [data-layout='corner'] .playlist-menu {
+    display: none;
+  }
+  [data-layout='full'] .video-pane {
+    position: fixed;
+    inset: 0 0 var(--strip);
+  }
+  [data-layout='full'] .video-frame {
+    height: 100%;
+    border-radius: 0;
+  }
+  .full-strip {
+    position: fixed;
+    inset: auto 0 0;
+    display: flex;
+    align-items: center;
+    gap: 0 1.5rem;
+    height: var(--strip);
+    padding-inline: var(--spacing-gutter);
+    background: var(--color-mist);
+  }
+  .strip-task {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  @media (max-width: 39.99rem) {
+    .stage {
+      --strip: 6.5rem;
+    }
+    /* Two rows: time and Back, then the button and the task. */
+    .full-strip {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-content: center;
+      gap: 0.25rem 1rem;
+    }
+    .full-strip .button-quiet {
+      grid-area: 1 / 2;
+      justify-self: end;
+    }
+  }
+
+  [data-layout='corner'] .video-pane {
+    position: fixed;
+    right: var(--spacing-gutter);
+    bottom: 1.25rem;
+    z-index: 5;
+    width: min(22rem, 100vw - 2 * var(--spacing-gutter));
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.75rem;
+    background: var(--color-mist);
+  }
+  [data-layout='corner'] .video-frame {
+    width: calc(100% + 0.5rem);
+    height: 200px;
+    margin-inline: -0.25rem;
+  }
+  /* As small as YouTube allows, to leave room for the page on a phone. */
+  @media (max-width: 39.99rem) {
+    [data-layout='corner'] .video-pane {
+      width: 13.75rem;
+    }
+  }
+  /* So the end of a page can always be scrolled clear of the corner video. */
+  [data-layout='corner'] .screen {
+    padding-bottom: 22rem;
+  }
+
+  /* ---- Slow movement ---- */
+  .fog {
+    animation: drift 110s ease-in-out infinite alternate;
+  }
+  .fog-slow {
+    animation: drift 170s ease-in-out infinite alternate-reverse;
+  }
+  .ripple {
+    animation: ripple 6s ease-out infinite;
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translateX(-9%);
+  }
+  to {
+    transform: translateX(9%);
+  }
+}
+@keyframes ripple {
+  from {
+    r: 206px;
+    opacity: 0.8;
+  }
+  to {
+    r: 300px;
+    opacity: 0;
+  }
+}
+
+dialog {
+  margin: auto;
+  width: min(32rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  padding: clamp(1.5rem, 5vw, 2.5rem);
+  border: 1px solid var(--color-line);
+  border-radius: 1.25rem;
+  background: var(--color-mist-light);
+  color: var(--color-pine);
+}
+dialog::backdrop {
+  background: rgb(203 214 206 / 0.85);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

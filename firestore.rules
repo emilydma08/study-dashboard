@@ -1,0 +1,128 @@
+// Who can read and write what in the database. To publish a change, paste this
+// file into the Rules tab of Firestore in the Firebase console.
+//
+//   users/{uid}                     version, settings, selectedGoalIds
+//   users/{uid}/sessions/{id}       one for each saved session
+//   users/{uid}/goals/{id}          long-term goals
+//   users/{uid}/tasks/{id}          tasks for the session in progress
+//   users/{uid}/playlists/{id}      playlists added in the app
+//   users/{uid}/hourGoals/{day}     daily and weekly goals, from that day on
+//
+// "order" is where a document goes in its list. See src/lib/cloudDocs.js.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function isText(value, max) {
+      return value is string && value.size() <= max;
+    }
+    function isBetween(value, low, high) {
+      return value is number && value >= low && value <= high;
+    }
+    function isDay(value) {
+      return value is string && value.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+    function isList(value, max) {
+      return value is list && value.size() <= max;
+    }
+    // All the required fields, and none that aren't required or optional.
+    function hasFields(data, required, optional) {
+      return data.keys().hasAll(required) && data.keys().hasOnly(required.concat(optional));
+    }
+
+    function isMain(data) {
+      return hasFields(data, ['version', 'settings', 'selectedGoalIds'], [])
+        && isBetween(data.version, 1, 1000)
+        && data.settings is map && data.settings.size() <= 50
+        && isList(data.selectedGoalIds, 500);
+    }
+    function isRating(value) {
+      return value == null || (value is int && isBetween(value, 1, 5));
+    }
+    function isRatings(value) {
+      return value == null
+        || (value is map
+          && value.keys().hasOnly(['focus', 'productivity', 'alertness'])
+          && isRating(value.get('focus', null))
+          && isRating(value.get('productivity', null))
+          && isRating(value.get('alertness', null)));
+    }
+    function isSession(data, id) {
+      return hasFields(
+          data,
+          ['id', 'startedAt', 'endedAt', 'studyMinutes', 'mode', 'goalIds', 'tasks', 'note', 'order'],
+          ['ratings']
+        )
+        && data.id == id
+        && data.startedAt is number && data.endedAt is number && data.endedAt >= data.startedAt
+        && isBetween(data.studyMinutes, 0, 1440)
+        && data.mode in ['pomodoro', 'timer', 'stopwatch', 'manual']
+        && isList(data.goalIds, 500) && isList(data.tasks, 1000)
+        && isText(data.note, 100000)
+        && isRatings(data.get('ratings', null))
+        && data.order is number;
+    }
+    function isGoal(data, id) {
+      return hasFields(
+          data,
+          ['id', 'name', 'targetHours', 'archived', 'addedHours', 'order'],
+          ['deadline', 'createdAt']
+        )
+        && data.id == id
+        && isText(data.name, 10000)
+        && isBetween(data.targetHours, 1, 1000000)
+        && (data.get('deadline', null) == null || isDay(data.deadline))
+        && data.archived is bool
+        && isList(data.addedHours, 10000)
+        && data.order is number;
+    }
+    function isTask(data, id) {
+      return hasFields(data, ['id', 'text', 'done', 'order'], [])
+        && data.id == id
+        && isText(data.text, 10000)
+        && data.done is bool
+        && data.order is number;
+    }
+    function isPlaylist(data, id) {
+      return hasFields(data, ['id', 'name', 'url', 'order'], [])
+        && data.id == id
+        && isText(data.name, 10000) && isText(data.url, 10000)
+        && data.order is number;
+    }
+    function isHourGoal(data, day) {
+      return hasFields(data, ['from', 'daily', 'weekly', 'order'], [])
+        && data.from == day && isDay(day)
+        && isBetween(data.daily, 0, 24) && isBetween(data.weekly, 0, 168)
+        && data.order is number;
+    }
+
+    // Everyone can reach their own data and nothing else.
+    match /users/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && isMain(request.resource.data);
+
+      match /sessions/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isSession(request.resource.data, id);
+      }
+      match /goals/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isGoal(request.resource.data, id);
+      }
+      match /tasks/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isTask(request.resource.data, id);
+      }
+      match /playlists/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isPlaylist(request.resource.data, id);
+      }
+      match /hourGoals/{day} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isHourGoal(request.resource.data, day);
+      }
+    }
+  }
+}
