@@ -1,6 +1,6 @@
 // Turns the data into a file and back. A file is checked from top to bottom
 // before any of it is used, because it may be damaged or not a backup at all.
-import { dateFromKey, dayKey } from './dates.js';
+import { dateFromKey, dayKey, LATEST_DAY_START } from './dates.js';
 import { RATING_NAMES } from './ratings.js';
 import { DATA_VERSION, emptyData, migrate } from './storage.js';
 import { MAX_MINUTES } from './timer.js';
@@ -128,7 +128,9 @@ const isSettings = (s) =>
   isNumber(s.volume, 0, 1) &&
   isYesNo(s.autoStart) &&
   isYesNo(s.muted) &&
-  (s.weekStart === 0 || s.weekStart === 1);
+  (s.weekStart === 0 || s.weekStart === 1) &&
+  Number.isInteger(s.dayStart) &&
+  isNumber(s.dayStart, 0, LATEST_DAY_START);
 
 // Returns what is wrong, such as "session 3 can't be read", or null.
 function findProblem(data) {

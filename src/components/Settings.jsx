@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react';
 import { playChime, unlockSound } from '../lib/chime.js';
+import { formatHour, LATEST_DAY_START } from '../lib/dates.js';
 import { useAppData } from '../state/AppData.jsx';
-import { changeSettings } from '../state/actions.js';
+import { changeSettings, setDayStart } from '../state/actions.js';
 import Account from './Account.jsx';
 import Dialog from './Dialog.jsx';
+
+const DAY_STARTS = Array.from({ length: LATEST_DAY_START + 1 }, (_, hour) => hour);
 
 export default function Settings() {
   const [open, setOpen] = useState(false);
   const { data, update, account } = useAppData();
-  const { volume, muted, weekStart } = data.settings;
+  const { volume, muted, weekStart, dayStart = 0 } = data.settings;
   const change = (changes) => update((data) => changeSettings(data, changes));
 
   // After logging out, make way for LoginPrompt.
@@ -79,6 +82,30 @@ export default function Settings() {
               ))}
             </div>
           </fieldset>
+
+          <label className="mt-6 flex items-baseline justify-between gap-4">
+            <span className="heading">Days start at</span>
+            <select
+              value={dayStart}
+              onChange={(event) => {
+                const hour = Number(event.target.value);
+                update((data) => setDayStart(data, hour, Date.now()));
+              }}
+              aria-describedby="day-start-hint"
+              className="field"
+            >
+              {DAY_STARTS.map((hour) => (
+                <option key={hour} value={hour}>
+                  {formatHour(hour)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p id="day-start-hint" className="mt-2 text-sm text-pine-soft">
+            {dayStart === 0
+              ? 'If you study past midnight, pick a later time to count it toward the day before.'
+              : `Sessions started before ${formatHour(dayStart)} count toward the day before, including ones you’ve already saved.`}
+          </p>
 
           <button type="button" className="button mt-8" onClick={() => setOpen(false)}>
             Done

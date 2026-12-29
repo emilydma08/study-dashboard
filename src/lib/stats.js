@@ -1,12 +1,13 @@
 // Totals worked out from the saved sessions. Nothing here is ever stored.
-import { addDays, dayKey, weekDays } from './dates.js';
+import { addDays, studyDay, weekDays } from './dates.js';
 
 // Study minutes for each day key that has any. A session belongs to the day it
-// started, even if it ran past midnight.
-export function minutesByDay(sessions) {
+// started, even if it ran into the next one. "dayStart" is the hour a new day
+// starts, from the settings.
+export function minutesByDay(sessions, dayStart) {
   const days = new Map();
   sessions.forEach((session) => {
-    const key = dayKey(session.startedAt);
+    const key = studyDay(session.startedAt, dayStart);
     days.set(key, (days.get(key) ?? 0) + session.studyMinutes);
   });
   return days;
@@ -29,7 +30,8 @@ function daySummary(key, totals, hourGoals) {
 
 // The week that contains the day, with each day judged by the goal it had. The
 // week itself uses the weekly goal it ended with, or has now.
-export function weekSummary({ sessions, hourGoals, settings }, key, totals = minutesByDay(sessions)) {
+export function weekSummary(data, key, totals = minutesByDay(data.sessions, data.settings.dayStart)) {
+  const { hourGoals, settings } = data;
   const days = weekDays(key, settings.weekStart).map((key) => daySummary(key, totals, hourGoals));
   const minutes = days.reduce((sum, day) => sum + day.minutes, 0);
   const goalMinutes = hourGoalOn(hourGoals, days[6].key).weekly * 60;
@@ -38,7 +40,7 @@ export function weekSummary({ sessions, hourGoals, settings }, key, totals = min
 
 // Every week from this one back to the first with a session, newest first.
 export function weekHistory(data, today) {
-  const totals = minutesByDay(data.sessions);
+  const totals = minutesByDay(data.sessions, data.settings.dayStart);
   const firstDay = [...totals.keys(), today].sort()[0];
   const weeks = [];
   let key = today;
@@ -61,17 +63,18 @@ export function minutesTowardGoal(goal, sessions) {
 // ---- The Stats screen ----
 // "days" is how many days to look at, counting today, or null for all time.
 
-export function sessionsWithin(sessions, days, today) {
+export function sessionsWithin(sessions, days, today, dayStart) {
   if (days === null) return sessions;
   const from = addDays(today, 1 - days);
-  return sessions.filter((session) => dayKey(session.startedAt) >= from);
+  return sessions.filter((session) => studyDay(session.startedAt, dayStart) >= from);
 }
 
-export function summarize(sessions) {
+export function summarize(sessions, dayStart) {
   const count = sessions.length;
   const minutes = sessions.reduce((sum, session) => sum + session.studyMinutes, 0);
   const longest = sessions.reduce((most, session) => Math.max(most, session.studyMinutes), 0);
-  const daysStudied = [...minutesByDay(sessions).values()].filter((total) => total > 0).length;
+  const totals = [...minutesByDay(sessions, dayStart).values()];
+  const daysStudied = totals.filter((total) => total > 0).length;
   return {
     count,
     minutes,
@@ -83,8 +86,8 @@ export function summarize(sessions) {
 
 // Days in a row with some study, up to today. A day that isn't over yet doesn't
 // break the streak, so before today's first session it counts up to yesterday.
-export function dayStreak(sessions, today) {
-  const totals = minutesByDay(sessions);
+export function dayStreak(sessions, today, dayStart) {
+  const totals = minutesByDay(sessions, dayStart);
   const studied = (key) => totals.get(key) > 0;
   let key = studied(today) ? today : addDays(today, -1);
   let streak = 0;
@@ -97,8 +100,8 @@ export function dayStreak(sessions, today) {
 
 // Every day in the range, oldest first, each with the goal it had. All time goes
 // back to the first session, and shows at least a week.
-export function dayHistory({ sessions, hourGoals }, days, today) {
-  const totals = minutesByDay(sessions);
+export function dayHistory({ sessions, hourGoals, settings }, days, today) {
+  const totals = minutesByDay(sessions, settings.dayStart);
   let key = addDays(today, 1 - (days ?? 7));
   if (days === null) key = [...totals.keys(), key].sort()[0];
   const history = [];

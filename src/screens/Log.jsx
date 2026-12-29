@@ -2,28 +2,29 @@ import { useMemo, useRef, useState } from 'react';
 import BackupDialog from '../components/BackupDialog.jsx';
 import Dialog from '../components/Dialog.jsx';
 import SessionForm from '../components/SessionForm.jsx';
-import { dayKey, formatClock, formatFullDay } from '../lib/dates.js';
+import { dayKey, formatClock, formatFullDay, studyDay } from '../lib/dates.js';
 import { minutesByDay } from '../lib/stats.js';
 import { cleanRatings, RATING_NAMES } from '../lib/ratings.js';
-import { useNow } from '../lib/ticker.js';
 import { formatDuration } from '../lib/timer.js';
 import { MODE_NAMES } from '../lib/words.js';
 import { useAppData } from '../state/AppData.jsx';
 import { addSession, deleteSession, editSession } from '../state/actions.js';
+import { useToday } from '../state/useToday.js';
 
 const SESSIONS_AT_FIRST = 30;
 
 export default function Log({ onMessage }) {
   const { data, update } = useAppData();
   const { sessions } = data;
-  const today = dayKey(useNow(60_000));
+  const { dayStart } = data.settings;
+  const today = useToday();
   const [shown, setShown] = useState(SESSIONS_AT_FIRST);
   const [open, setOpen] = useState(null); // 'add' | 'backup' | { edit: session } | { remove: session }
   const heading = useRef(null);
   const close = () => setOpen(null);
 
-  const days = useMemo(() => groupByDay(sessions, shown), [sessions, shown]);
-  const totals = useMemo(() => minutesByDay(sessions), [sessions]);
+  const days = useMemo(() => groupByDay(sessions, shown, dayStart), [sessions, shown, dayStart]);
+  const totals = useMemo(() => minutesByDay(sessions, dayStart), [sessions, dayStart]);
   const goalNames = new Map(data.goals.map((goal) => [goal.id, goal.name]));
 
   function save(change, message) {
@@ -66,6 +67,7 @@ export default function Log({ onMessage }) {
               <Session
                 key={session.id}
                 session={session}
+                isNextDate={dayKey(session.startedAt) !== key}
                 goalNames={goalNames}
                 onEdit={() => setOpen({ edit: session })}
                 onRemove={() => setOpen({ remove: session })}
@@ -113,11 +115,11 @@ export default function Log({ onMessage }) {
 }
 
 // Newest first: [['2026-12-27', [session, session]], ...]
-function groupByDay(sessions, count) {
+function groupByDay(sessions, count, dayStart) {
   const newest = [...sessions].sort((a, b) => b.startedAt - a.startedAt).slice(0, count);
   const days = new Map();
   newest.forEach((session) => {
-    const key = dayKey(session.startedAt);
+    const key = studyDay(session.startedAt, dayStart);
     days.set(key, [...(days.get(key) ?? []), session]);
   });
   return [...days];
@@ -125,7 +127,8 @@ function groupByDay(sessions, count) {
 
 const timesOf = ({ startedAt, endedAt }) => `${formatClock(startedAt)} to ${formatClock(endedAt)}`;
 
-function Session({ session, goalNames, onEdit, onRemove }) {
+// "isNextDate" is for one after midnight that still counts toward the day before.
+function Session({ session, isNextDate, goalNames, onEdit, onRemove }) {
   const { studyMinutes, mode, goalIds, tasks, note } = session;
   const ratings = cleanRatings(session.ratings);
   const name = `the session at ${formatClock(session.startedAt)}`;
@@ -136,6 +139,7 @@ function Session({ session, goalNames, onEdit, onRemove }) {
       <div>
         <p className="font-serif text-xl">{formatDuration(studyMinutes)}</p>
         <p className="text-sm text-pine-soft">{timesOf(session)}</p>
+        {isNextDate && <p className="text-sm text-pine-soft">After midnight</p>}
         <p className="text-sm text-pine-soft">{MODE_NAMES[mode]}</p>
       </div>
       <div className="min-w-0 space-y-2 break-words sm:pt-1">

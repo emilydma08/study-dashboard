@@ -7,6 +7,16 @@ export function dayKey(time) {
   return `${d.getFullYear()}-${month}-${day}`;
 }
 
+// The day that studying at this time counts toward. With a dayStart of 4, that is
+// still the day before until 4 AM.
+export function studyDay(time, dayStart = 0) {
+  const d = new Date(time);
+  if (d.getHours() < dayStart) d.setDate(d.getDate() - 1);
+  return dayKey(d);
+}
+
+export const LATEST_DAY_START = 12;
+
 export function dateFromKey(key) {
   const [year, month, day] = key.split('-').map(Number);
   return new Date(year, month - 1, day);
@@ -49,6 +59,11 @@ export function timeFrom(key, clock) {
 
 export function formatClock(time) {
   return new Date(time).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+}
+
+// For a whole hour of the day, from 0 to 23.
+export function formatHour(hour) {
+  return hour === 0 ? 'Midnight' : formatClock(new Date(2000, 0, 1, hour));
 }
 
 export function formatLongDate(time) {

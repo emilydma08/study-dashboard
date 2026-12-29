@@ -36,6 +36,7 @@ export function emptyData(now = Date.now()) {
       volume: 0.6,
       muted: false,
       weekStart: 1,
+      dayStart: 0, // The hour a new day starts. Missing in older data, which means 0.
     },
     tasks: [], // { id, text, done } for the session in progress
     selectedGoalIds: [], // long-term goals the session in progress counts toward

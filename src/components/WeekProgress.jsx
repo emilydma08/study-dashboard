@@ -1,4 +1,4 @@
-import { dateFromKey, dayKey } from '../lib/dates.js';
+import { dateFromKey, studyDay } from '../lib/dates.js';
 import { weekSummary } from '../lib/stats.js';
 import { useNow } from '../lib/ticker.js';
 import { MINUTE, focusTime, formatDuration } from '../lib/timer.js';
@@ -10,7 +10,7 @@ export default function WeekProgress() {
   const { data } = useAppData();
   const { timer } = useTimer();
   const now = useNow(1000);
-  const today = dayKey(now);
+  const today = studyDay(now, data.settings.dayStart);
   const week = weekSummary(data, today);
   const { minutes, goalMinutes } = week.days.find((day) => day.key === today);
   const unsaved = timer ? Math.round(focusTime(timer, now) / MINUTE) : 0;

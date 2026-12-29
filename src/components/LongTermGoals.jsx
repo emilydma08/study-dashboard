@@ -1,12 +1,12 @@
 import { useRef, useState } from 'react';
-import { dayKey, daysBetween, formatDay } from '../lib/dates.js';
+import { daysBetween, formatDay } from '../lib/dates.js';
 import { minutesTowardGoal } from '../lib/stats.js';
-import { useNow } from '../lib/ticker.js';
 import { formatDuration } from '../lib/timer.js';
 import { useAppData } from '../state/AppData.jsx';
 import {
   addGoal, addGoalHours, archiveGoal, deleteGoal, editGoal, removeGoalHours, restoreGoal,
 } from '../state/actions.js';
+import { useToday } from '../state/useToday.js';
 import Dialog from './Dialog.jsx';
 import GoalForm from './GoalForm.jsx';
 import NumberField from './NumberField.jsx';
@@ -14,7 +14,7 @@ import ProgressLine from './ProgressLine.jsx';
 
 export default function LongTermGoals() {
   const { data, update } = useAppData();
-  const today = dayKey(useNow(60_000));
+  const today = useToday();
   const [adding, setAdding] = useState(false);
   const [deleting, setDeleting] = useState(null); // The goal being asked about.
   const heading = useRef(null);

@@ -1,14 +1,13 @@
 import { useMemo, useState } from 'react';
 import HoursChart from '../components/HoursChart.jsx';
 import Patterns from '../components/Patterns.jsx';
-import { dayKey } from '../lib/dates.js';
 import {
   dayHistory, dayStreak, minutesByGoal, sessionsWithin, summarize,
 } from '../lib/stats.js';
-import { useNow } from '../lib/ticker.js';
 import { formatDuration } from '../lib/timer.js';
 import { plural } from '../lib/words.js';
 import { useAppData } from '../state/AppData.jsx';
+import { useToday } from '../state/useToday.js';
 
 const RANGES = [
   { days: 7, name: 'Last 7 days', words: 'in the last 7 days' },
@@ -18,11 +17,12 @@ const RANGES = [
 
 export default function Stats() {
   const { data } = useAppData();
-  const today = dayKey(useNow(60_000));
+  const { dayStart } = data.settings;
+  const today = useToday();
   const [range, setRange] = useState(RANGES[0]);
   const sessions = useMemo(
-    () => sessionsWithin(data.sessions, range.days, today),
-    [data.sessions, range, today],
+    () => sessionsWithin(data.sessions, range.days, today, dayStart),
+    [data.sessions, range, today, dayStart],
   );
   const history = useMemo(() => dayHistory(data, range.days, today), [data, range, today]);
 
@@ -44,7 +44,11 @@ export default function Stats() {
     <div className="mx-auto w-full max-w-6xl px-gutter pt-6 pb-20">
       <h1 className="sr-only">Stats</h1>
       <RangePicker range={range} onChange={setRange} />
-      <Numbers sessions={sessions} range={range} streak={dayStreak(data.sessions, today)} />
+      <Numbers
+        totals={summarize(sessions, dayStart)}
+        range={range}
+        streak={dayStreak(data.sessions, today, dayStart)}
+      />
       {sessions.length > 0 && (
         <>
           <HoursChart key={range.name} days={history} today={today} />
@@ -81,8 +85,8 @@ function RangePicker({ range, onChange }) {
   );
 }
 
-function Numbers({ sessions, range, streak }) {
-  const { minutes, count, average, longest, perDayStudied } = summarize(sessions);
+function Numbers({ totals, range, streak }) {
+  const { minutes, count, average, longest, perDayStudied } = totals;
   const rows = [
     ['Sessions', count],
     ['Average session', formatDuration(average)],

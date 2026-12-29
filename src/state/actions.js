@@ -1,5 +1,6 @@
 // Every change to the saved data. Each function takes the data and returns new
 // data, so they are easy to test: update((data) => addTask(data, 'Read')).
+import { studyDay } from '../lib/dates.js';
 import { newId } from '../lib/id.js';
 import { cleanRatings } from '../lib/ratings.js';
 
@@ -28,6 +29,12 @@ export function setHourGoals(data, changes, today) {
   const last = earlier.at(-1);
   const isSame = last && last.daily === goal.daily && last.weekly === goal.weekly;
   return { ...data, hourGoals: isSame ? earlier : [...earlier, goal] };
+}
+
+// The hour a new day starts. A later hour can turn today back into yesterday, so a
+// goal that was set "today" moves along with it instead of waiting for tomorrow.
+export function setDayStart(data, dayStart, now) {
+  return setHourGoals(changeSettings(data, { dayStart }), {}, studyDay(now, dayStart));
 }
 
 // Long-term goals.

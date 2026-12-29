@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { dayKey, timeFrom, timeKey } from '../lib/dates.js';
+import { dayKey, formatFullDay, studyDay, timeFrom, timeKey } from '../lib/dates.js';
 import { newId } from '../lib/id.js';
 import { MAX_MINUTES, MINUTE, readMinutes } from '../lib/timer.js';
 import { MODE_NAMES } from '../lib/words.js';
@@ -79,6 +79,9 @@ export default function SessionForm({ session, onSave, onClose }) {
     });
   }
 
+  // The date is the one on the calendar, so say so if it counts toward another.
+  const countsAs = date && time ? studyDay(timeFrom(date, time), data.settings.dayStart) : date;
+
   const title = session ? 'Edit session' : 'Add a session';
   return (
     <Dialog label={title} onClose={onClose}>
@@ -124,6 +127,11 @@ export default function SessionForm({ session, onSave, onClose }) {
             </select>
           </Field>
         </div>
+        {countsAs !== date && (
+          <p className="mt-3 text-sm text-pine-soft">
+            This counts toward {formatFullDay(countsAs, date)}.
+          </p>
+        )}
 
         {goals.length > 0 && (
           <fieldset className="mt-6">

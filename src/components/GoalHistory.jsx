@@ -1,17 +1,17 @@
 import { useMemo, useState } from 'react';
-import { dayKey, formatDayRange, formatWeekday } from '../lib/dates.js';
+import { formatDayRange, formatWeekday } from '../lib/dates.js';
 import { weekHistory } from '../lib/stats.js';
-import { useNow } from '../lib/ticker.js';
 import { formatDuration } from '../lib/timer.js';
 import { describeDay } from '../lib/words.js';
 import { useAppData } from '../state/AppData.jsx';
+import { useToday } from '../state/useToday.js';
 
 const WEEKS_AT_FIRST = 6;
 
 // One row for each week, with a stone for each day.
 export default function GoalHistory() {
   const { data } = useAppData();
-  const today = dayKey(useNow(60_000));
+  const today = useToday();
   const [shown, setShown] = useState(WEEKS_AT_FIRST);
   const weeks = useMemo(() => weekHistory(data, today), [data, today]);
 

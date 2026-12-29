@@ -1,15 +1,15 @@
-import { addDays, dayKey, formatDay } from '../lib/dates.js';
+import { addDays, formatDay } from '../lib/dates.js';
 import { hourGoalOn, weekSummary } from '../lib/stats.js';
-import { useNow } from '../lib/ticker.js';
 import { formatDuration } from '../lib/timer.js';
 import { useAppData } from '../state/AppData.jsx';
 import { setHourGoals } from '../state/actions.js';
+import { useToday } from '../state/useToday.js';
 import NumberField from './NumberField.jsx';
 import ProgressLine from './ProgressLine.jsx';
 
 export default function HourGoals() {
   const { data, update } = useAppData();
-  const today = dayKey(useNow(60_000));
+  const today = useToday();
   const { daily, weekly } = hourGoalOn(data.hourGoals, today);
   const week = weekSummary(data, today);
   const { minutes } = week.days.find((day) => day.key === today);
