@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { dayKey, formatFullDay, studyDay, timeFrom, timeKey } from '../lib/dates.js';
 import { newId } from '../lib/id.js';
+import { goalsFirst } from '../lib/stats.js';
 import { MAX_MINUTES, MINUTE, readMinutes } from '../lib/timer.js';
 import { MODE_NAMES } from '../lib/words.js';
 import { useAppData } from '../state/AppData.jsx';
@@ -32,8 +33,12 @@ export default function SessionForm({ session, onSave, onClose }) {
   // Any goal in use, and any this session already has.
   const known = new Set(data.goals.map((goal) => goal.id));
   const goals = [
-    ...data.goals.filter((goal) => !goal.archived || original.goalIds.includes(goal.id)),
-    ...original.goalIds.filter((id) => !known.has(id)).map((id) => ({ id, name: 'Deleted goal' })),
+    ...goalsFirst(data.goals).filter(
+      (goal) => !goal.archived || original.goalIds.includes(goal.id),
+    ),
+    ...original.goalIds
+      .filter((id) => !known.has(id))
+      .map((id) => ({ id, name: 'Deleted goal or category' })),
   ];
 
   const allTasks = newTask.trim()

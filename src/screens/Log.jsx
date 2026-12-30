@@ -132,7 +132,9 @@ function Session({ session, isNextDate, goalNames, onEdit, onRemove }) {
   const { studyMinutes, mode, goalIds, tasks, note } = session;
   const ratings = cleanRatings(session.ratings);
   const name = `the session at ${formatClock(session.startedAt)}`;
-  const goals = [...new Set(goalIds.map((id) => goalNames.get(id) ?? 'Deleted goal'))];
+  const goals = [
+    ...new Set(goalIds.map((id) => goalNames.get(id) ?? 'Deleted goal or category')),
+  ];
 
   return (
     <li className="grid gap-x-8 gap-y-1 py-4 sm:grid-cols-[11rem_1fr_auto]">

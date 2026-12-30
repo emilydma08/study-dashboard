@@ -167,6 +167,29 @@
     border-radius: 50%;
   }
 
+  /* Fades out at an edge that has more tasks beyond it. The space at the sides is
+     for focus outlines and the remove buttons, which would be cut off otherwise. */
+  .task-scroll {
+    --above: 0px;
+    --below: 0px;
+    margin-inline: -0.5rem -1rem;
+    padding-inline: 0.5rem 1rem;
+    overflow-y: auto;
+    scroll-padding-block: 2rem;
+    mask-image: linear-gradient(
+      transparent,
+      #000 var(--above),
+      #000 calc(100% - var(--below)),
+      transparent
+    );
+  }
+  .task-scroll[data-above] {
+    --above: 1.75rem;
+  }
+  .task-scroll[data-below] {
+    --below: 1.75rem;
+  }
+
   /* A stone with a number on it, for choosing 1 to 5. */
   .rating {
     display: grid;

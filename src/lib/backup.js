@@ -89,7 +89,7 @@ const isGoal = (goal) =>
   isRecord(goal) &&
   isId(goal.id) &&
   isText(goal.name) &&
-  isNumber(goal.targetHours, 1) &&
+  (goal.targetHours === null || isNumber(goal.targetHours, 1)) &&
   (goal.deadline == null || isDay(goal.deadline)) &&
   isYesNo(goal.archived) &&
   isListOf(goal.addedHours, isAddedHours);

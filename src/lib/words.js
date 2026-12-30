@@ -1,5 +1,6 @@
 // Wording that more than one screen uses.
 import { formatDay, formatWeekday } from './dates.js';
+import { isCategory } from './stats.js';
 import { formatDuration } from './timer.js';
 
 export const MODE_NAMES = {
@@ -21,12 +22,14 @@ export const plural = (count, one, many = `${one}s`) => `${count} ${count === 1 
 
 // "14 sessions, 3 long-term goals, and 1 task". Leaves out anything there is none of.
 export function describeContents({ sessions, goals, tasks, playlists }) {
+  const categories = goals.filter(isCategory).length;
   const parts = [
     [sessions.length, 'session'],
-    [goals.length, 'long-term goal'],
+    [goals.length - categories, 'long-term goal'],
+    [categories, 'category', 'categories'],
     [tasks.length, 'task'],
     [playlists.length, 'playlist'],
   ].filter(([count]) => count > 0);
   if (parts.length === 0) return 'Nothing yet';
-  return new Intl.ListFormat('en').format(parts.map(([count, name]) => plural(count, name)));
+  return new Intl.ListFormat('en').format(parts.map((part) => plural(...part)));
 }

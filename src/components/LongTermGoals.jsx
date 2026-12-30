@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { daysBetween, formatDay } from '../lib/dates.js';
-import { minutesTowardGoal } from '../lib/stats.js';
+import { goalsFirst, isCategory, minutesTowardGoal } from '../lib/stats.js';
 import { formatDuration } from '../lib/timer.js';
 import { useAppData } from '../state/AppData.jsx';
 import {
@@ -12,14 +12,18 @@ import GoalForm from './GoalForm.jsx';
 import NumberField from './NumberField.jsx';
 import ProgressLine from './ProgressLine.jsx';
 
+const kindOf = (goal) => (isCategory(goal) ? 'category' : 'goal');
+
+// Long-term goals, and categories, which have no target.
 export default function LongTermGoals() {
   const { data, update } = useAppData();
   const today = useToday();
   const [adding, setAdding] = useState(false);
   const [deleting, setDeleting] = useState(null); // The goal being asked about.
   const heading = useRef(null);
-  const active = data.goals.filter((goal) => !goal.archived);
-  const archived = data.goals.filter((goal) => goal.archived);
+  const goals = goalsFirst(data.goals);
+  const active = goals.filter((goal) => !goal.archived);
+  const archived = goals.filter((goal) => goal.archived);
 
   // The button that was pressed goes away with the goal, so move focus here.
   function changeAndRefocus(change) {
@@ -36,12 +40,12 @@ export default function LongTermGoals() {
         tabIndex={-1}
         className="font-serif text-2xl outline-none"
       >
-        Long-term goals
+        Goals and categories
       </h2>
       {data.goals.length === 0 && !adding && (
         <p className="mt-3 text-pine-soft">
-          An exam, a project, a language. Give it a number of hours, and your sessions count toward
-          it.
+          An exam, a project, a language. Give it a number of hours to reach, or make it a category
+          to only track the time. Your sessions count toward it.
         </p>
       )}
 
@@ -70,7 +74,7 @@ export default function LongTermGoals() {
         </div>
       ) : (
         <button type="button" className="link mt-4" onClick={() => setAdding(true)}>
-          Add a goal
+          Add a goal or category
         </button>
       )}
 
@@ -85,7 +89,8 @@ export default function LongTermGoals() {
                 <span className="min-w-40 flex-1 break-words">
                   {goal.name}{' '}
                   <span className="text-sm text-pine-soft">
-                    {formatDuration(minutesTowardGoal(goal, data.sessions))} of {goal.targetHours} h
+                    {formatDuration(minutesTowardGoal(goal, data.sessions))}
+                    {!isCategory(goal) && ` of ${goal.targetHours} h`}
                   </span>
                 </span>
                 <span className="flex gap-5 text-sm">
@@ -135,7 +140,8 @@ function deadlineText(deadline, today) {
 function Goal({ goal, minutes, today, onArchive, onDelete }) {
   const { update } = useAppData();
   const [open, setOpen] = useState(null); // null | 'edit' | 'hours'
-  const reached = minutes >= goal.targetHours * 60;
+  const hasTarget = !isCategory(goal);
+  const reached = hasTarget && minutes >= goal.targetHours * 60;
 
   if (open === 'edit') {
     return (
@@ -159,16 +165,19 @@ function Goal({ goal, minutes, today, onArchive, onDelete }) {
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
         <h3 className="min-w-0 font-serif text-xl break-words">{goal.name}</h3>
         <p>
-          {formatDuration(minutes)} <span className="text-pine-soft">of {goal.targetHours} h</span>
+          {formatDuration(minutes)}
+          {hasTarget && <span className="text-pine-soft"> of {goal.targetHours} h</span>}
         </p>
       </div>
-      <div className="mt-2">
-        <ProgressLine
-          value={minutes}
-          max={goal.targetHours * 60}
-          label={`${goal.name}, share of target`}
-        />
-      </div>
+      {hasTarget && (
+        <div className="mt-2">
+          <ProgressLine
+            value={minutes}
+            max={goal.targetHours * 60}
+            label={`${goal.name}, share of target`}
+          />
+        </div>
+      )}
       {(goal.deadline || reached) && (
         <p className="mt-2 text-sm text-pine-soft">
           {reached ? 'Target reached' : deadlineText(goal.deadline, today)}
@@ -239,7 +248,8 @@ function AddHours({ goal, today, onAdd, onCancel }) {
         </label>
       </div>
       <p className="mt-2 text-sm text-pine-soft">
-        For study you didn’t time. It counts toward this goal only, not toward your day or week.
+        For study you didn’t time. It counts toward this {kindOf(goal)} only, not toward your day or
+        week.
       </p>
       <div className="mt-1 flex gap-5">
         <button className="link">Save hours</button>
@@ -286,7 +296,7 @@ function DeleteDialog({ goal, sessions, onCancel, onArchive, onDelete }) {
     <Dialog label={`Delete ${goal.name}?`} onClose={onCancel}>
       <h2 className="font-serif text-2xl break-words">Delete “{goal.name}”?</h2>
       <p className="mt-4">
-        The goal{goal.addedHours.length > 0 && ' and the hours you added by hand'} will be gone for
+        The {kindOf(goal)}{goal.addedHours.length > 0 && ' and the hours you added by hand'} will be gone for
         good.{' '}
         {count > 0 &&
           (count === 1
@@ -306,7 +316,7 @@ function DeleteDialog({ goal, sessions, onCancel, onArchive, onDelete }) {
           </button>
         )}
         <button type="button" className="link text-rust" onClick={onDelete}>
-          Delete goal
+          Delete {kindOf(goal)}
         </button>
       </div>
     </Dialog>

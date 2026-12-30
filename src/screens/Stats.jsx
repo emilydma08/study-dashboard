@@ -134,13 +134,13 @@ function GoalSplit({ sessions, goals }) {
     >
       <div>
         <h2 id="split-heading" className="font-serif text-2xl">
-          Hours by long-term goal
+          Hours by goal and category
         </h2>
         <div className="mt-2 max-w-md space-y-2 text-sm text-pine-soft">
           {hasShared && (
             <p>
-              A session with two or more goals counts in full for each, so these can add up to more
-              than your total.
+              A session that counts toward two or more counts in full for each, so these can add up
+              to more than your total.
             </p>
           )}
           {hasAdded && <p>Hours you added by hand on the Goals screen aren’t included.</p>}

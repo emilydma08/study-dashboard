@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { minutesTowardGoal } from '../lib/stats.js';
+import { goalsFirst, isCategory, minutesTowardGoal } from '../lib/stats.js';
 import { formatDuration } from '../lib/timer.js';
 import { useAppData } from '../state/AppData.jsx';
 import { addGoal, toggleGoalSelected } from '../state/actions.js';
@@ -14,7 +14,7 @@ export default function GoalPicker() {
   return (
     <section aria-labelledby="goals-heading" className="goals [grid-area:goals]">
       <h2 id="goals-heading" className="heading">
-        Long-term goals
+        Goals and categories
       </h2>
       <p className="mt-1 text-sm text-pine-soft">
         {goals.length > 0
@@ -32,7 +32,7 @@ export default function GoalPicker() {
         />
       ) : (
         <button type="button" className="link mt-1" onClick={() => setAdding(true)}>
-          Add a goal
+          Add a goal or category
         </button>
       )}
     </section>
@@ -44,7 +44,7 @@ export function GoalChecklist({ goals, showProgress = false }) {
   const { data, update } = useAppData();
   return (
     <ul>
-      {goals.map((goal) => {
+      {goalsFirst(goals).map((goal) => {
         const minutes = minutesTowardGoal(goal, data.sessions);
         return (
           <li key={goal.id} className="py-2.5">
@@ -59,12 +59,13 @@ export function GoalChecklist({ goals, showProgress = false }) {
                 <span className="min-w-0 break-words">{goal.name}</span>
                 {showProgress && (
                   <span className="text-sm leading-6 text-pine-soft">
-                    {formatDuration(minutes)} of {goal.targetHours} h
+                    {formatDuration(minutes)}
+                    {!isCategory(goal) && ` of ${goal.targetHours} h`}
                   </span>
                 )}
               </span>
             </label>
-            {showProgress && (
+            {showProgress && !isCategory(goal) && (
               <div className="mt-2 ml-8">
                 <ProgressLine
                   value={minutes}

@@ -129,8 +129,8 @@ describe('hours by long-term goal', () => {
     expect(minutesByGoal(sessionsWithin(sessions, 7, TODAY), goals)).toEqual([
       { id: 'thesis', name: 'Thesis', minutes: 195 }, // 90 + 60 + 45
       { id: 'kanji', name: 'Kanji', minutes: 90 }, // 60 + 30
-      { id: 'deleted', name: 'Deleted goals', minutes: 25 },
-      { id: 'none', name: 'No long-term goal', minutes: 50 },
+      { id: 'deleted', name: 'Deleted goals and categories', minutes: 25 },
+      { id: 'none', name: 'No goal or category', minutes: 50 },
     ]);
   });
 });

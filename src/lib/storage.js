@@ -40,7 +40,8 @@ export function emptyData(now = Date.now()) {
     },
     tasks: [], // { id, text, done } for the session in progress
     selectedGoalIds: [], // long-term goals the session in progress counts toward
-    goals: [], // { id, name, targetHours, deadline, archived, addedHours, createdAt }
+    // { id, name, targetHours, deadline, archived, addedHours, createdAt }
+    goals: [], // A category is one with no target: its targetHours is null.
     hourGoals: [{ from: dayKey(now), daily: 2, weekly: 10 }],
     sessions: [], // see buildSession in actions.js
     playlists: [], // { id, name, url } added in the app

@@ -3,7 +3,8 @@
 //
 //   users/{uid}                     version, settings, selectedGoalIds
 //   users/{uid}/sessions/{id}       one for each saved session
-//   users/{uid}/goals/{id}          long-term goals
+//   users/{uid}/goals/{id}          long-term goals, and categories, which have no
+//                                   target: their targetHours is null
 //   users/{uid}/tasks/{id}          tasks for the session in progress
 //   users/{uid}/playlists/{id}      playlists added in the app
 //   users/{uid}/hourGoals/{day}     daily and weekly goals, from that day on
@@ -72,7 +73,7 @@ service cloud.firestore {
         )
         && data.id == id
         && isText(data.name, 10000)
-        && isBetween(data.targetHours, 1, 1000000)
+        && (data.targetHours == null || isBetween(data.targetHours, 1, 1000000))
         && (data.get('deadline', null) == null || isDay(data.deadline))
         && data.archived is bool
         && isList(data.addedHours, 10000)

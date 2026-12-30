@@ -51,6 +51,14 @@ export function weekHistory(data, today) {
   return weeks;
 }
 
+// A category is a long-term goal without a target. It only adds up the hours.
+export const isCategory = (goal) => goal.targetHours === null;
+
+export const goalsFirst = (goals) => [
+  ...goals.filter((goal) => !isCategory(goal)),
+  ...goals.filter(isCategory),
+];
+
 // Every selected goal gets the full length of the session.
 export function minutesTowardGoal(goal, sessions) {
   const studied = sessions
@@ -121,9 +129,9 @@ export function minutesByGoal(sessions, goals) {
       .sort((a, b) => b.minutes - a.minutes),
     {
       id: 'deleted',
-      name: 'Deleted goals',
+      name: 'Deleted goals and categories',
       minutes: total((s) => s.goalIds.some((id) => !known.has(id))),
     },
-    { id: 'none', name: 'No long-term goal', minutes: total((s) => s.goalIds.length === 0) },
+    { id: 'none', name: 'No goal or category', minutes: total((s) => s.goalIds.length === 0) },
   ].filter((row) => row.minutes > 0);
 }
